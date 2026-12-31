@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="bauhaus">
+  <title>Docker: Jalankan Aplikasi di Mana Saja Secara Konsisten — Kelompok 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Bauhaus) */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Shared tokens */
+      --positive: #116632;
+      --positive-bg: #dcf2e3;
+      --error-bg: #fce6e6;
+      --warning: #755600;
+      --focus: #0055ff;
+
+      /* Narrative type scale (pushed display for Bauhaus) */
+      --display-size: clamp(2.5rem, 1.5rem + 4.4vw, 5.25rem);
+      --headline-size: clamp(1.875rem, 1.25rem + 2vw, 2.75rem);
+      --subhead-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+      --label-size: 0.8125rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; scroll-behavior: smooth; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    a {
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    a:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Bauhaus core containers */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+    .block-paper {
+      background: var(--background);
+    }
+    .block-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .block-blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .block-dark {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Typography helpers */
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin: 0 0 var(--space-md);
+    }
+    .kicker-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+    .kicker-blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-lg);
+      max-width: 18ch;
+    }
+    .title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md);
+      max-width: 28ch;
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin: 0 0 var(--space-sm);
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .lede {
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+      color: var(--on-surface);
+      max-width: 56ch;
+      line-height: 1.55;
+    }
+
+    .caption {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .label-voice {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .key-figure {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(2.25rem, 1.75rem + 1.8vw, 3.25rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0;
+    }
+
+    /* Section openings (one-accent rule) */
+    .section-open {
+      --accent: var(--tertiary);
+      border-top: var(--space-sm) solid var(--accent);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-open.accent-blue { --accent: var(--tertiary); }
+    .section-open.accent-yellow { --accent: var(--primary-container); }
+    .section-open.accent-red { --accent: var(--secondary); }
+    .section-open.accent-black { --accent: var(--primary); }
+
+    /* Asymmetric grids */
+    .asym-2-1 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .asym-1-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .grid-2-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .grid-3-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Top hero header */
+    .hero-header {
+      border-bottom: var(--rule-heavy);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+    .chapter-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      box-shadow: var(--offset-shadow-sm);
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .chapter-link:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      transform: translate(-2px, -2px);
+    }
+
+    .member-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-md) 0 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .member-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.9375rem;
+    }
+    .member-list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .member-nim {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons (Bauhaus) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      background: var(--background);
+      color: var(--on-surface);
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-blue:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Tags & badges (never pill) */
+    .tag {
+      display: inline-block;
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+    }
+    .tag-blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .tag-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-ok {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .tag-err {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Interactive Control Labels */
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    /* Lab 1: Works on my machine */
+    .sim-stage {
+      border: var(--border-thick);
+      background: var(--background);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .env-diagram {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .env-box {
+      border: var(--border-medium);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .env-box.packaged {
+      border: var(--border-thick);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .env-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: var(--space-xs);
+    }
+    .spec-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+    .terminal-box {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: var(--border-thick);
+      padding: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      min-height: 120px;
+    }
+    .terminal-status-ok {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      padding: 0 var(--space-xs);
+    }
+    .terminal-status-err {
+      display: inline-block;
+      background: var(--error);
+      color: var(--on-error);
+      font-weight: 700;
+      padding: 0 var(--space-xs);
+    }
+
+    /* Lab 2: Analogi Kotak Bekal */
+    .bento-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .step-card {
+      border: var(--border-thick);
+      background: var(--background);
+      padding: var(--space-md);
+      box-shadow: var(--offset-shadow-sm);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* Lab 3: VM vs Container */
+    .card-wrapper { container-type: inline-size; }
+    .arch-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .arch-panel {
+      border: var(--border-thick);
+      background: var(--surface-container-low);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+    }
+    .stack-canvas {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-md);
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+    }
+    .stack-instances {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .vm-unit {
+      border: var(--border-medium);
+      background: var(--surface-container);
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-xs);
+    }
+    .vm-app {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      padding: var(--space-xs);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .vm-os-bar {
+      height: 16px;
+      background: var(--secondary);
+      border: 1px solid var(--outline);
+    }
+    .vm-os-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+    }
+    .container-unit {
+      border: var(--border-medium);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-sm) var(--space-xs);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .shared-layer {
+      border: var(--border-medium);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hardware-layer {
+      border: var(--border-medium);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Bauhaus bar chart */
+    .bar-chart-box {
+      border: var(--border-thick);
+      background: var(--background);
+      padding: var(--space-lg);
+      box-shadow: var(--offset-shadow);
+      min-height: 200px;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) 110px;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .bar-track {
+      height: 28px;
+      border: var(--border-medium);
+      background: var(--surface-container);
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-fill-red { background: var(--data-1); }
+    .bar-fill-blue { background: var(--data-2); }
+
+    /* Slider styling */
+    .bauhaus-range {
+      width: 100%;
+      accent-color: var(--tertiary);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .bauhaus-number {
+      width: 76px;
+      min-height: 44px;
+      border: 0;
+      border-bottom: var(--border-thick);
+      background: transparent;
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Table (Bauhaus) */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--border-thick);
+      background: var(--background);
+      box-shadow: var(--offset-shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-md);
+      border-bottom: var(--border-thick);
+    }
+    tbody td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    /* Lab 4: Docker Compose */
+    .yaml-panel {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+    .yaml-line {
+      display: block;
+      padding: 0 var(--space-xs);
+    }
+    .yaml-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .service-card {
+      border: var(--border-thick);
+      background: var(--background);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .service-card.running {
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .service-card.volume-safe {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Quiz / Check */
+    .quiz-item {
+      border: var(--border-thick);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      box-shadow: var(--offset-shadow-sm);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .quiz-feedback {
+      border-left: 4px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      font-size: 0.9375rem;
+    }
+    .quiz-feedback.ok {
+      border-left-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .quiz-feedback.err {
+      border-left-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .divider {
+      border-top: var(--rule-heavy);
+      margin-block: var(--space-sm);
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateX(-14px);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    @container (max-width: 560px) {
+      .env-diagram {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .asym-2-1,
+      .asym-1-2,
+      .arch-columns,
+      .grid-3-col,
+      .bento-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .grid-2-col {
+        grid-template-columns: 1fr;
+      }
+      .env-diagram {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO / OPENING TITLE BLOCK -->
+    <header class="hero-header">
+      <div>
+        <span class="kicker">Sistem Terdistribusi · Kelompok 2</span>
+        <h1 class="title">Jalankan aplikasi di mana saja secara <mark>konsisten</mark> dengan Docker</h1>
+      </div>
+
+      <div class="asym-2-1">
+        <div>
+          <p class="lede">
+            Aplikasi berjalan lancar di laptop sendiri tanpa gangguan, tetapi langsung error ketika dipindahkan ke laptop teman. Masalah klasik ini muncul karena versi bahasa, library, atau konfigurasi yang berbeda — dan Docker mengemas seluruh kebutuhan itu menjadi satu paket container yang portabel.
+          </p>
+          <nav class="chapter-nav" aria-label="Daftar Bagian">
+            <a class="chapter-link" href="#masalah">01 · Masalah &amp; Docker</a>
+            <a class="chapter-link" href="#analogi">02 · Kotak Bekal</a>
+            <a class="chapter-link" href="#vm-vs-container">03 · Container vs VM</a>
+            <a class="chapter-link" href="#compose">04 · Docker Compose</a>
+            <a class="chapter-link" href="#evaluasi">05 · Evaluasi &amp; Latihan</a>
+          </nav>
+        </div>
+
+        <aside class="block" aria-label="Anggota Kelompok 2">
+          <span class="label-voice">Disusun Oleh Kelompok 2</span>
+          <ul class="member-list">
+            <li><span>Intan Puspita Sari</span><span class="member-nim">2403010017</span></li>
+            <li><span>Lutfi Agni Fauzan</span><span class="member-nim">2403010041</span></li>
+            <li><span>Rakka Akmal Nursalam</span><span class="member-nim">2403010056</span></li>
+          </ul>
+        </aside>
+      </div>
+    </header>
+
+    <!-- SECTION 01: MASALAH & APA ITU DOCKER -->
+    <section id="masalah" class="section-open accent-blue reveal">
+      <div>
+        <span class="kicker kicker-blue">Bagian 01 · Akar Masalah &amp; Pengenalan</span>
+        <h2>Perbedaan versi bahasa, library, dan konfigurasi membuat aplikasi gagal di komputer lain</h2>
+      </div>
+
+      <div class="asym-2-1">
+        <!-- Interactive Lab 1 -->
+        <div class="block block-paper card-wrapper" aria-label="Simulator Kompatibilitas Lingkungan">
+          <div style="display: grid; gap: var(--space-md);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+              <h3>Simulator Uji Coba: “Jalan di Laptop Saya!”</h3>
+              <span id="lab1-badge" class="tag tag-ok">Status: Berjalan Normal</span>
+            </div>
+
+            <div class="grid-2-col">
+              <div class="control-group">
+                <span class="control-label">1. Pilih Komputer Tujuan</span>
+                <div class="btn-row">
+                  <button type="button" id="btn-host-self" class="btn btn-active" onclick="setLab1Host('self')">Laptop Sendiri (Node v22)</button>
+                  <button type="button" id="btn-host-friend" class="btn" onclick="setLab1Host('friend')">Laptop Teman (Node v14)</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label">2. Pilih Cara Pengemasan</span>
+                <div class="btn-row">
+                  <button type="button" id="btn-mode-raw" class="btn btn-active" onclick="setLab1Mode('raw')">Tanpa Docker</button>
+                  <button type="button" id="btn-mode-docker" class="btn" onclick="setLab1Mode('docker')">Dengan Docker</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-stage">
+              <div class="env-diagram">
+                <div id="lab1-pkg-box" class="env-box">
+                  <span class="label-voice" id="lab1-pkg-title">Kode Aplikasi Mentah</span>
+                  <div class="spec-line"><span>Aplikasi</span><strong>app-web.js</strong></div>
+                  <div class="spec-line"><span>Syarat Runtime</span><strong>Node.js v22</strong></div>
+                  <div class="spec-line" id="lab1-pkg-bundled"><span>Paket Pendukung</span><strong>Tidak Dibawa</strong></div>
+                </div>
+
+                <div class="env-connector" aria-hidden="true">
+                  <svg width="36" height="24" viewBox="0 0 36 24" fill="none">
+                    <line x1="2" y1="12" x2="28" y2="12" stroke="var(--outline)" stroke-width="3"/>
+                    <polyline points="22,5 30,12 22,19" stroke="var(--outline)" stroke-width="3" fill="none"/>
+                  </svg>
+                </div>
+
+                <div class="env-box">
+                  <span class="label-voice" id="lab1-host-title">Laptop Sendiri</span>
+                  <div class="spec-line"><span>Node.js Host</span><strong id="lab1-host-node">v22.0.0</strong></div>
+                  <div class="spec-line"><span>Library &amp; Config</span><strong id="lab1-host-cfg">Sesuai</strong></div>
+                  <div class="spec-line"><span>Eksekusi</span><strong id="lab1-host-exec">Host Langsung</strong></div>
+                </div>
+              </div>
+
+              <div class="terminal-box" id="lab1-terminal" role="status" aria-live="polite">
+                <div>$ node app-web.js</div>
+                <div>[INFO] Memeriksa runtime: ditemukan Node.js v22.0.0</div>
+                <div><span class="terminal-status-ok">BERHASIL</span> Aplikasi berjalan normal tanpa error di Laptop Sendiri.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explanatory Prose -->
+        <div style="display: grid; gap: var(--space-lg);">
+          <div class="block">
+            <h3>Apa Itu Docker?</h3>
+            <p>
+              <strong>Docker</strong> adalah platform untuk mengemas aplikasi beserta semua kebutuhan pendukungnya ke dalam satu paket, agar aplikasi dapat dijalankan dengan mudah dan konsisten di berbagai komputer.
+            </p>
+            <p>
+              Sebagai contoh, ketika aplikasi membutuhkan <strong>Node.js versi 22</strong> tetapi komputer tujuan hanya memiliki <strong>Node.js versi 14</strong>, Docker menyediakan Node.js versi 22 di dalam paketnya sendiri sehingga aplikasi tetap berjalan baik.
+            </p>
+          </div>
+
+          <div class="block block-yellow">
+            <span class="label-voice">Inti Mekanisme</span>
+            <p style="margin-top: var(--space-sm); font-weight: 600;">
+              Saat dijalankan, Docker memakai <strong>container</strong> sebagai ruang terisolasi tempat aplikasi beserta seluruh ketergantungannya berjalan seragam di mesin mana pun.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: ANALOGI KOTAK BEKAL -->
+    <section id="analogi" class="section-open accent-yellow reveal">
+      <div>
+        <span class="kicker kicker-yellow">Bagian 02 · Analogi Sederhana</span>
+        <h2>Docker bekerja seperti kotak bekal lengkap, bukan memasak ulang dari bahan mentah</h2>
+      </div>
+
+      <div class="block block-paper" style="display: grid; gap: var(--space-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: var(--space-md);">
+          <div class="control-group">
+            <span class="control-label">Bandingkan Dua Skenario Berpindah Komputer</span>
+            <div class="btn-row">
+              <button type="button" id="btn-bento-without" class="btn" onclick="setBentoMode('without')">Tanpa Docker · Masak dari Awal</button>
+              <button type="button" id="btn-bento-with" class="btn btn-primary" onclick="setBentoMode('with')">Dengan Docker · Bawa Kotak Bekal</button>
+            </div>
+          </div>
+          <span id="bento-tag" class="tag tag-yellow">Mode Aktif: Dengan Docker</span>
+        </div>
+
+        <div class="asym-1-2">
+          <!-- Geometric Bauhaus Illustration -->
+          <div class="block" style="display: grid; gap: var(--space-md); align-content: center; text-align: left;">
+            <svg id="bento-svg" viewBox="0 0 320 220" width="100%" height="200" aria-hidden="true">
+              <!-- Drawn dynamically via JS -->
+            </svg>
+            <p id="bento-svg-caption" class="caption" style="font-weight: 600;">
+              Kotak bekal berisi makanan, lauk, dan perlengkapan siap saji — tinggal dibuka di tempat mana pun.
+            </p>
+          </div>
+
+          <!-- 3-Step Flow -->
+          <div class="bento-steps" id="bento-steps">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="block block-dark">
+          <span class="label-voice" style="color: var(--primary-container);">Kesimpulan Analogi</span>
+          <p style="margin-top: var(--space-xs);">
+            Semua kebutuhan aplikasi sudah dikemas menjadi satu paket. Ketika dipindahkan ke komputer lain, pengembang tidak perlu menyiapkan lingkungan dari awal karena seluruh dependensi sudah tersedia di dalam container.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: CONTAINER VS VIRTUAL MACHINE -->
+    <section id="vm-vs-container" class="section-open accent-red reveal">
+      <div>
+        <span class="kicker">Bagian 03 · Perbandingan Arsitektur</span>
+        <h2>Container berbagi kernel OS utama, sedangkan Virtual Machine membawa OS penuh sendiri</h2>
+      </div>
+
+      <p class="lede">
+        Keduanya sama-sama dipakai untuk menjalankan aplikasi secara terpisah. Perbedaannya terletak pada lapisan sistem operasi: <strong>Virtual Machine</strong> bagaikan membangun <strong>rumah sendiri</strong> dengan fasilitas penuh, sementara <strong>Container</strong> bagaikan tinggal di <strong>kamar kost</strong> yang berbagi fasilitas dapur, kamar mandi, dan listrik.
+      </p>
+
+      <!-- Interactive Scale Controller -->
+      <div class="block block-paper" style="display: grid; gap: var(--space-lg);">
+        <div class="asym-2-1" style="align-items: center;">
+          <div class="control-group">
+            <label for="app-count-slider" class="control-label">Simulasikan Jumlah Aplikasi yang Dijalankan (1–4 Aplikasi)</label>
+            <div style="display: flex; align-items: center; gap: var(--space-md);">
+              <input type="range" id="app-count-slider" class="bauhaus-range" min="1" max="4" step="1" value="2" oninput="syncAppCountFromSlider(this.value)">
+              <input type="number" id="app-count-number" class="bauhaus-number" min="1" max="4" step="1" value="2" aria-label="Jumlah aplikasi" oninput="syncAppCountFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Mode Label Tampilan</span>
+            <div class="btn-row">
+              <button type="button" id="btn-arch-tech" class="btn btn-active" onclick="setArchView('tech')">Lapisan Teknis</button>
+              <button type="button" id="btn-arch-analogy" class="btn" onclick="setArchView('analogy')">Analogi Rumah vs Kost</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side-by-side Live Architecture Stacks -->
+        <div class="arch-columns card-wrapper">
+          <div class="arch-panel">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                <h3>Virtual Machine (VM)</h3>
+                <span class="tag" id="vm-os-count-tag">2 Sistem Operasi Tamu</span>
+              </div>
+              <p class="caption" id="vm-desc">
+                Setiap VM membawa sistem operasi sendiri di dalamnya, sehingga membutuhkan tambahan RAM dan penyimpanan berlipat.
+              </p>
+            </div>
+
+            <div class="stack-canvas" id="vm-stack-canvas" aria-live="polite">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <div class="arch-panel">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                <h3>Docker Container</h3>
+                <span class="tag tag-blue" id="ct-os-count-tag">1 Kernel Bersama</span>
+              </div>
+              <p class="caption" id="ct-desc">
+                Tidak membawa sistem operasi sendiri karena memakai kernel dari komputer utama — jauh lebih ringan dan cepat dijalankan.
+              </p>
+            </div>
+
+            <div class="stack-canvas" id="ct-stack-canvas" aria-live="polite">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Conceptual Overhead Chart -->
+        <div class="bar-chart-box card-wrapper">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm);">
+            <h3>Perbandingan Beban Sistem Operasi &amp; Sumber Daya (Ilustrasi Relatif)</h3>
+            <span class="caption">Dihitung berdasarkan jumlah OS yang harus dimuat</span>
+          </div>
+
+          <div class="bar-row">
+            <span class="label-voice">Virtual Machine</span>
+            <div class="bar-track" aria-hidden="true">
+              <div id="bar-vm" class="bar-fill bar-fill-red" style="width: 50%;"></div>
+            </div>
+            <strong class="mono" id="bar-vm-label">2 OS Penuh</strong>
+          </div>
+
+          <div class="bar-row">
+            <span class="label-voice">Docker Container</span>
+            <div class="bar-track" aria-hidden="true">
+              <div id="bar-ct" class="bar-fill bar-fill-blue" style="width: 18%;"></div>
+            </div>
+            <strong class="mono" id="bar-ct-label">1 Kernel Saja</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspek Perbandingan</th>
+              <th>Virtual Machine (VM)</th>
+              <th>Docker Container</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sistem Operasi</strong></td>
+              <td>Memiliki sistem operasi sendiri di setiap VM</td>
+              <td>Menggunakan kernel dari sistem operasi komputer utama</td>
+            </tr>
+            <tr>
+              <td><strong>Kebutuhan Sumber Daya</strong></td>
+              <td>Membutuhkan tambahan RAM dan penyimpanan besar</td>
+              <td>Lebih ringan dan hemat sumber daya</td>
+            </tr>
+            <tr>
+              <td><strong>Kecepatan Eksekusi</strong></td>
+              <td>Lebih lambat karena harus memuat OS sendiri</td>
+              <td>Cepat dijalankan karena langsung memakai kernel host</td>
+            </tr>
+            <tr>
+              <td><strong>Analogi Kehidupan</strong></td>
+              <td>Membangun rumah sendiri (dapur, kamar mandi, listrik sendiri)</td>
+              <td>Tinggal di kamar kost (kamar pribadi, fasilitas bersama)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 04: DOCKER COMPOSE & VOLUME -->
+    <section id="compose" class="section-open accent-blue reveal">
+      <div>
+        <span class="kicker kicker-blue">Bagian 04 · Orkestrasi Multi-Container</span>
+        <h2>Docker Compose menjalankan Web dan Database sekaligus lewat satu perintah</h2>
+      </div>
+
+      <p class="lede">
+        Aplikasi modern jarang berdiri sendirian. <strong>Docker Compose</strong> mengatur beberapa container sekaligus menggunakan satu file konfigurasi bernama <span class="mono">compose.yaml</span>, lalu menyalakannya serentak dengan perintah <span class="mono">docker compose up -d</span>. Di sini Anda juga bisa menguji mengapa fitur <strong>Volume</strong> penting agar data tidak hilang.
+      </p>
+
+      <div class="asym-1-2">
+        <!-- Left: compose.yaml + Volume Toggle -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="block block-paper">
+            <div class="control-group">
+              <span class="control-label">Konfigurasi Penyimpanan Data (Volume)</span>
+              <div class="btn-row">
+                <button type="button" id="btn-vol-off" class="btn btn-active" onclick="setComposeVolume(false)">Tanpa Volume</button>
+                <button type="button" id="btn-vol-on" class="btn" onclick="setComposeVolume(true)">Gunakan Volume</button>
+              </div>
+            </div>
+            <p class="caption" style="margin-top: var(--space-sm);">
+              Coba jalankan Compose, simpan data, lalu hapus container dengan dua mode di atas untuk melihat perbedaan ketahanan data.
+            </p>
+          </div>
+
+          <pre class="yaml-panel" id="yaml-display" aria-label="Isi file compose.yaml"></pre>
+        </div>
+
+        <!-- Right: Interactive Orchestrator -->
+        <div class="block block-paper" style="display: grid; gap: var(--space-lg);">
+          <div class="btn-row">
+            <button type="button" id="btn-compose-up" class="btn btn-primary" onclick="composeUp()">Jalankan: docker compose up -d</button>
+            <button type="button" id="btn-compose-write" class="btn btn-blue" onclick="composeSaveRecord()" disabled>Simpan Data Contoh</button>
+            <button type="button" id="btn-compose-down" class="btn" onclick="composeDown()" disabled>Hapus Container</button>
+          </div>
+
+          <div class="service-grid">
+            <div class="service-card" id="svc-web">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong class="mono">Container Web</strong>
+                <span class="tag" id="svc-web-status">Mati</span>
+              </div>
+              <p class="caption">Menjalankan antarmuka website dan menerima permintaan pengguna.</p>
+              <div class="spec-line"><span>Layanan</span><strong>web</strong></div>
+            </div>
+
+            <div class="service-card" id="svc-db">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong class="mono">Container Database</strong>
+                <span class="tag" id="svc-db-status">Mati</span>
+              </div>
+              <p class="caption">Menyimpan data aplikasi selama container aktif.</p>
+              <div class="spec-line"><span>Data Tersimpan</span><strong id="svc-db-count">0 baris</strong></div>
+            </div>
+
+            <div class="service-card" id="svc-vol">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong class="mono">Docker Volume</strong>
+                <span class="tag" id="svc-vol-status">Tidak Dipakai</span>
+              </div>
+              <p class="caption" id="svc-vol-desc">Tanpa volume, data tersimpan di dalam container dan ikut terhapus saat container dibuang.</p>
+              <div class="spec-line"><span>Data di Volume</span><strong id="svc-vol-count">0 baris</strong></div>
+            </div>
+          </div>
+
+          <div class="terminal-box" id="compose-terminal" role="status" aria-live="polite">
+            <div>$ # Siap menjalankan multi-container dari compose.yaml</div>
+            <div>Klik tombol “Jalankan: docker compose up -d” untuk menyalakan Web dan Database secara bersamaan.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: KELEBIHAN, KEKURANGAN & UJI PEMAHAMAN -->
+    <section id="evaluasi" class="section-open accent-black reveal">
+      <div>
+        <span class="kicker">Bagian 05 · Evaluasi &amp; Cek Pemahaman</span>
+        <h2>Tiga keunggulan utama Docker dan dua keterbatasan yang harus diantisipasi</h2>
+      </div>
+
+      <div class="asym-2-1">
+        <!-- Kelebihan -->
+        <div style="display: grid; gap: var(--space-md);">
+          <h3>Kelebihan Docker</h3>
+          <div class="grid-3-col">
+            <article class="block block-paper">
+              <span class="step-num">01</span>
+              <h3 style="margin-top: var(--space-sm);">Konsisten</h3>
+              <p class="caption">Aplikasi berjalan dengan cara yang sama persis di komputer yang berbeda-beda.</p>
+            </article>
+            <article class="block block-paper">
+              <span class="step-num">02</span>
+              <h3 style="margin-top: var(--space-sm);">Ringan</h3>
+              <p class="caption">Tidak membutuhkan sistem operasi sendiri seperti halnya Virtual Machine.</p>
+            </article>
+            <article class="block block-paper">
+              <span class="step-num">03</span>
+              <h3 style="margin-top: var(--space-sm);">Portabel</h3>
+              <p class="caption">Mudah dipindahkan ke komputer pengembang lain maupun ke server produksi.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Kekurangan -->
+        <div style="display: grid; gap: var(--space-md);">
+          <h3>Kekurangan Docker</h3>
+          <div class="block block-yellow" style="display: grid; gap: var(--space-md);">
+            <div>
+              <strong>1. Isolasi lebih terbatas</strong>
+              <p class="caption" style="color: var(--on-primary-container); margin-top: var(--space-xs);">
+                Karena berbagi kernel komputer utama, pemisahan antar-container tidak sekuat Virtual Machine.
+              </p>
+            </div>
+            <div style="border-top: var(--border-medium); padding-top: var(--space-md);">
+              <strong>2. Pengelolaan data rentan hilang</strong>
+              <p class="caption" style="color: var(--on-primary-container); margin-top: var(--space-xs);">
+                Data di dalam container bisa hilang jika container dihapus tanpa menggunakan <strong>Volume</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Self Check -->
+      <div class="block block-paper" style="display: grid; gap: var(--space-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+          <div>
+            <h3>Uji Pemahaman Skenario</h3>
+            <p class="caption">Pilih jawaban terbaik untuk menguji konsep inti yang telah dipelajari.</p>
+          </div>
+          <span class="tag tag-yellow" id="quiz-score-badge">Skor: 0 / 3 Terjawab</span>
+        </div>
+
+        <div class="grid-3-col">
+          <!-- Question 1 -->
+          <div class="quiz-item" id="quiz-q1">
+            <span class="label-voice">Kasus 01</span>
+            <p>Aplikasi Anda butuh Node.js v22, sedangkan laptop teman hanya terpasang Node.js v14. Solusi paling tepat adalah…</p>
+            <div style="display: grid; gap: var(--space-sm);">
+              <button type="button" class="btn" onclick="answerQuiz(1, 'a', this)">Memaksa teman menghapus semua aplikasi lain</button>
+              <button type="button" class="btn" onclick="answerQuiz(1, 'b', this)">Mengemas aplikasi beserta Node.js v22 ke dalam Docker container</button>
+            </div>
+            <div class="quiz-feedback" id="quiz-fb-1" hidden></div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="quiz-item" id="quiz-q2">
+            <span class="label-voice">Kasus 02</span>
+            <p>Mengapa container lebih ringan daripada Virtual Machine saat menjalankan banyak layanan?</p>
+            <div style="display: grid; gap: var(--space-sm);">
+              <button type="button" class="btn" onclick="answerQuiz(2, 'a', this)">Memakai kernel OS komputer utama tanpa membawa OS penuh</button>
+              <button type="button" class="btn" onclick="answerQuiz(2, 'b', this)">Membuat satu sistem operasi baru untuk tiap aplikasi</button>
+            </div>
+            <div class="quiz-feedback" id="quiz-fb-2" hidden></div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="quiz-item" id="quiz-q3">
+            <span class="label-voice">Kasus 03</span>
+            <p>Anda menjalankan Container Web dan Database dengan <span class="mono">compose.yaml</span>. Agar data tidak hilang saat container dihapus, wajib memakai…</p>
+            <div style="display: grid; gap: var(--space-sm);">
+              <button type="button" class="btn" onclick="answerQuiz(3, 'a', this)">Volume</button>
+              <button type="button" class="btn" onclick="answerQuiz(3, 'b', this)">Mengubah versi Node.js ke v14</button>
+            </div>
+            <div class="quiz-feedback" id="quiz-fb-3" hidden></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Attribution -->
+      <footer class="divider" style="padding-top: var(--space-lg); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-md);">
+        <div>
+          <strong style="font-family: var(--font-headline); font-size: 1.25rem;">Terima Kasih.</strong>
+          <p class="caption" style="margin-top: var(--space-xs);">
+            Sumber materi: Presentasi “KELOMPOK 2 DOCKER.pdf” — Mata Kuliah Sistem Terdistribusi (Intan Puspita Sari · Lutfi Agni Fauzan · Rakka Akmal Nursalam).
+          </p>
+        </div>
+        <span class="label-voice">Docker · Konsisten · Ringan · Portabel</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    /* State for Lab 1: Works on my machine */
+    const lab1State = {
+      host: 'self',
+      mode: 'raw'
+    };
+
+    function setLab1Host(host) {
+      lab1State.host = host;
+      const btnSelf = document.getElementById('btn-host-self');
+      const btnFriend = document.getElementById('btn-host-friend');
+      if (btnSelf) btnSelf.classList.toggle('btn-active', host === 'self');
+      if (btnFriend) btnFriend.classList.toggle('btn-active', host === 'friend');
+      renderLab1();
+    }
+
+    function setLab1Mode(mode) {
+      lab1State.mode = mode;
+      const btnRaw = document.getElementById('btn-mode-raw');
+      const btnDocker = document.getElementById('btn-mode-docker');
+      if (btnRaw) btnRaw.classList.toggle('btn-active', mode === 'raw');
+      if (btnDocker) btnDocker.classList.toggle('btn-active', mode === 'docker');
+      renderLab1();
+    }
+
+    function renderLab1() {
+      const pkgBox = document.getElementById('lab1-pkg-box');
+      const pkgTitle = document.getElementById('lab1-pkg-title');
+      const pkgBundled = document.getElementById('lab1-pkg-bundled');
+      const hostTitle = document.getElementById('lab1-host-title');
+      const hostNode = document.getElementById('lab1-host-node');
+      const hostCfg = document.getElementById('lab1-host-cfg');
+      const hostExec = document.getElementById('lab1-host-exec');
+      const badge = document.getElementById('lab1-badge');
+      const terminal = document.getElementById('lab1-terminal');
+
+      const isDocker = lab1State.mode === 'docker';
+      const isFriend = lab1State.host === 'friend';
+
+      if (pkgBox) pkgBox.classList.toggle('packaged', isDocker);
+      if (pkgTitle) pkgTitle.textContent = isDocker ? `Paket Docker Container` : `Kode Aplikasi Mentah`;
+      if (pkgBundled) {
+        pkgBundled.innerHTML = isDocker
+          ? `<span>Paket Pendukung</span><strong>Node v22 + Library + Config</strong>`
+          : `<span>Paket Pendukung</span><strong>Tidak Dibawa</strong>`;
+      }
+
+      if (hostTitle) hostTitle.textContent = isFriend ? `Laptop Teman` : `Laptop Sendiri`;
+      if (hostNode) hostNode.textContent = isFriend ? `v14.21.0` : `v22.0.0`;
+      if (hostCfg) hostCfg.textContent = isFriend ? `Berbeda` : `Sesuai`;
+      if (hostExec) hostExec.textContent = isDocker ? `Via Docker Container` : `Host Langsung`;
+
+      if (isDocker) {
+        if (badge) {
+          badge.textContent = `Status: Konsisten & Berjalan`;
+          badge.className = `tag tag-ok`;
+        }
+        if (terminal) {
+          const hostName = isFriend ? `Laptop Teman (host Node v14)` : `Laptop Sendiri (host Node v22)`;
+          terminal.innerHTML = [
+            `<div>$ docker run app-kelompok2</div>`,
+            `<div>[CONTAINER] Memakai Node.js v22.0.0 &amp; library bawaan dari dalam paket Docker</div>`,
+            `<div><span class="terminal-status-ok">BERHASIL</span> Berjalan konsisten di ${hostName} tanpa ubah konfigurasi host!</div>`
+          ].join('');
+        }
+      } else if (isFriend) {
+        if (badge) {
+          badge.textContent = `Status: Error di Laptop Teman`;
+          badge.className = `tag tag-err`;
+        }
+        if (terminal) {
+          terminal.innerHTML = [
+            `<div>$ node app-web.js</div>`,
+            `<div>[ERROR] Terdeteksi Node.js v14.21.0, aplikasi membutuhkan Node.js v22</div>`,
+            `<div><span class="terminal-status-err">GAGAL</span> Error karena versi bahasa, library, dan konfigurasi komputer teman berbeda!</div>`
+          ].join('');
+        }
+      } else {
+        if (badge) {
+          badge.textContent = `Status: Berjalan Normal`;
+          badge.className = `tag tag-ok`;
+        }
+        if (terminal) {
+          terminal.innerHTML = [
+            `<div>$ node app-web.js</div>`,
+            `<div>[INFO] Memeriksa runtime: ditemukan Node.js v22.0.0</div>`,
+            `<div><span class="terminal-status-ok">BERHASIL</span> Aplikasi berjalan normal tanpa error di Laptop Sendiri.</div>`
+          ].join('');
+        }
+      }
+    }
+
+    /* State for Lab 2: Analogi Kotak Bekal */
+    const bentoData = {
+      without: {
+        tag: `Mode Aktif: Tanpa Docker`,
+        tagClass: `tag`,
+        caption: `Tanpa Docker: setiap pindah komputer harus memasak dari nol — siapkan bahan, bumbu, hingga peralatan ulang.`,
+        steps: [
+          { num: `01`, title: `Siapkan Bahan`, desc: `Pasang ulang versi bahasa pemrograman (misalnya Node.js v22) di komputer baru.` },
+          { num: `02`, title: `Racik Bumbu & Alat`, desc: `Unduh semua library yang cocok dan samakan konfigurasi sistem secara manual.` },
+          { num: `03`, title: `Masak dari Awal`, desc: `Jika satu bahan atau takaran berbeda di laptop teman, hasil masakan langsung error.` }
+        ],
+        svg: `
+          <rect x="20" y="30" width="280" height="160" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="3"/>
+          <rect x="44" y="60" width="60" height="60" fill="var(--background)" stroke="var(--outline)" stroke-width="3"/>
+          <circle cx="160" cy="90" r="32" fill="var(--secondary)" stroke="var(--outline)" stroke-width="3"/>
+          <polygon points="240,56 276,120 204,120" fill="var(--tertiary)" stroke="var(--outline)" stroke-width="3"/>
+          <line x1="40" y1="150" x2="280" y2="150" stroke="var(--outline)" stroke-width="4" stroke-dasharray="10 8"/>
+          <rect x="115" y="162" width="90" height="16" fill="var(--outline)"/>
+        `
+      },
+      with: {
+        tag: `Mode Aktif: Dengan Docker`,
+        tagClass: `tag tag-yellow`,
+        caption: `Dengan Docker: cukup membawa kotak bekal berisi makanan, lauk, dan perlengkapan yang sudah siap dipakai di mana saja.`,
+        steps: [
+          { num: `01`, title: `Kemas Sekali`, desc: `Aplikasi, runtime (Node.js v22), library, dan konfigurasi dimasukkan ke satu paket Docker.` },
+          { num: `02`, title: `Bawa ke Mana Saja`, desc: `Paket dipindahkan ke laptop teman atau server lain tanpa perlu menyiapkan semuanya dari awal.` },
+          { num: `03`, title: `Langsung Jalankan`, desc: `Docker membuka container tempat aplikasi berjalan dengan isi yang pasti identik.` }
+        ],
+        svg: `
+          <rect x="48" y="38" width="224" height="144" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="3"/>
+          <rect x="56" y="46" width="224" height="144" fill="none" stroke="var(--outline)" stroke-width="3"/>
+          <rect x="68" y="58" width="92" height="104" fill="var(--background)" stroke="var(--outline)" stroke-width="3"/>
+          <rect x="172" y="58" width="80" height="46" fill="var(--tertiary)" stroke="var(--outline)" stroke-width="3"/>
+          <rect x="172" y="116" width="80" height="46" fill="var(--secondary)" stroke="var(--outline)" stroke-width="3"/>
+          <circle cx="114" cy="110" r="24" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="3"/>
+        `
+      }
+    };
+
+    function setBentoMode(mode) {
+      const btnWithout = document.getElementById('btn-bento-without');
+      const btnWith = document.getElementById('btn-bento-with');
+      const tag = document.getElementById('bento-tag');
+      const svg = document.getElementById('bento-svg');
+      const caption = document.getElementById('bento-svg-caption');
+      const stepsEl = document.getElementById('bento-steps');
+
+      if (btnWithout) {
+        btnWithout.classList.toggle('btn-active', mode === 'without');
+        btnWithout.classList.toggle('btn-primary', mode === 'without');
+      }
+      if (btnWith) {
+        btnWith.classList.toggle('btn-primary', mode === 'with');
+        btnWith.classList.toggle('btn-active', mode === 'with');
+      }
+
+      const data = bentoData[mode];
+      if (!data) return;
+
+      if (tag) {
+        tag.textContent = data.tag;
+        tag.className = data.tagClass;
+      }
+      if (svg) svg.innerHTML = data.svg;
+      if (caption) caption.textContent = data.caption;
+      if (stepsEl) {
+        stepsEl.innerHTML = data.steps.map(function (s) {
+          return `
+            <div class="step-card">
+              <span class="step-num">${s.num}</span>
+              <h3>${s.title}</h3>
+              <p class="caption">${s.desc}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    /* State for Lab 3: VM vs Container */
+    const archState = {
+      count: 2,
+      view: 'tech'
+    };
+
+    function clampAppCount(val) {
+      const n = parseInt(val, 10);
+      if (isNaN(n)) return 1;
+      return Math.min(4, Math.max(1, n));
+    }
+
+    function syncAppCountFromSlider(val) {
+      const n = clampAppCount(val);
+      archState.count = n;
+      const numEl = document.getElementById('app-count-number');
+      if (numEl) numEl.value = n;
+      renderArch();
+    }
+
+    function syncAppCountFromNumber(val) {
+      const n = clampAppCount(val);
+      archState.count = n;
+      const sliderEl = document.getElementById('app-count-slider');
+      if (sliderEl) sliderEl.value = n;
+      renderArch();
+    }
+
+    function setArchView(view) {
+      archState.view = view;
+      const btnTech = document.getElementById('btn-arch-tech');
+      const btnAnalogy = document.getElementById('btn-arch-analogy');
+      if (btnTech) btnTech.classList.toggle('btn-active', view === 'tech');
+      if (btnAnalogy) btnAnalogy.classList.toggle('btn-active', view === 'analogy');
+      renderArch();
+    }
+
+    function renderArch() {
+      const n = archState.count;
+      const isAnalogy = archState.view === 'analogy';
+
+      const vmCanvas = document.getElementById('vm-stack-canvas');
+      const ctCanvas = document.getElementById('ct-stack-canvas');
+      const vmTag = document.getElementById('vm-os-count-tag');
+      const ctTag = document.getElementById('ct-os-count-tag');
+      const barVm = document.getElementById('bar-vm');
+      const barCt = document.getElementById('bar-ct');
+      const barVmLabel = document.getElementById('bar-vm-label');
+      const barCtLabel = document.getElementById('bar-ct-label');
+
+      if (vmTag) vmTag.textContent = isAnalogy ? `${n} Rumah Mandiri` : `${n} Sistem Operasi Tamu`;
+      if (ctTag) ctTag.textContent = isAnalogy ? `${n} Kamar + 1 Kost` : `1 Kernel Bersama`;
+
+      let vmUnits = ``;
+      let ctUnits = ``;
+      for (let i = 1; i <= n; i += 1) {
+        const appLabel = isAnalogy ? `Rumah ${i}` : `App ${i}`;
+        const osText = isAnalogy ? `Dapur+Listrik` : `Guest OS`;
+        vmUnits += `
+          <div class="vm-unit">
+            <div class="vm-app">${appLabel}</div>
+            <div class="vm-os-label"><span>${osText}</span></div>
+            <div class="vm-os-bar" title="Beban Sistem Operasi Sendiri"></div>
+          </div>
+        `;
+
+        const ctLabel = isAnalogy ? `Kamar ${i}` : `Container ${i}`;
+        ctUnits += `
+          <div class="container-unit">${ctLabel}</div>
+        `;
+      }
+
+      if (vmCanvas) {
+        const baseLabel = isAnalogy ? `Lahan &amp; Pondasi` : `Hypervisor + Hardware Utama`;
+        vmCanvas.innerHTML = `
+          <div class="stack-instances">${vmUnits}</div>
+          <div class="hardware-layer">${baseLabel}</div>
+        `;
+      }
+
+      if (ctCanvas) {
+        const sharedText = isAnalogy ? `Fasilitas Kost Bersama (Dapur · Mandi · Listrik)` : `Kernel OS Komputer Utama`;
+        const sharedBadge = isAnalogy ? `1 Paket` : `Dipakai Bersama`;
+        const hwText = isAnalogy ? `Bangunan Kost` : `Hardware Utama`;
+        ctCanvas.innerHTML = `
+          <div class="stack-instances">${ctUnits}</div>
+          <div class="shared-layer"><span>${sharedText}</span><span>${sharedBadge}</span></div>
+          <div class="hardware-layer">${hwText}</div>
+        `;
+      }
+
+      const vmPercent = Math.min(100, n * 25);
+      const ctPercent = Math.min(44, 12 + n * 4);
+      if (barVm) barVm.style.width = `${vmPercent}%`;
+      if (barCt) barCt.style.width = `${ctPercent}%`;
+      if (barVmLabel) barVmLabel.textContent = `${n} OS Penuh`;
+      if (barCtLabel) barCtLabel.textContent = `1 Kernel Saja`;
+    }
+
+    /* State for Lab 4: Docker Compose & Volume */
+    const composeState = {
+      useVolume: false,
+      running: false,
+      dbRecords: 0,
+      volumeRecords: 0
+    };
+
+    function setComposeVolume(useVol) {
+      composeState.useVolume = useVol;
+      const btnOff = document.getElementById('btn-vol-off');
+      const btnOn = document.getElementById('btn-vol-on');
+      if (btnOff) btnOff.classList.toggle('btn-active', !useVol);
+      if (btnOn) btnOn.classList.toggle('btn-active', useVol);
+
+      if (useVol && composeState.running && composeState.dbRecords > 0) {
+        composeState.volumeRecords = composeState.dbRecords;
+      }
+
+      renderYaml();
+      renderComposeUI(`Mode Volume diubah: ${useVol ? `Volume AKTIF (data disimpan di luar container)` : `Volume NONAKTIF (data tersimpan di dalam container)`}.`);
+    }
+
+    function renderYaml() {
+      const yamlEl = document.getElementById('yaml-display');
+      if (!yamlEl) return;
+
+      const volHighlight = composeState.useVolume ? `yaml-line yaml-highlight` : `yaml-line`;
+      const volLines = composeState.useVolume
+        ? `
+<span class="${volHighlight}">    volumes:</span>
+<span class="${volHighlight}">      - db_data:/var/lib/data</span>
+<span class="${volHighlight}">volumes:</span>
+<span class="${volHighlight}">  db_data:</span>`
+        : `<span class="yaml-line" style="color: var(--data-context);">    # Belum ada volume: data di dalam container saja</span>`;
+
+      yamlEl.innerHTML = `<span class="yaml-line"># compose.yaml</span>
+<span class="yaml-line">services:</span>
+<span class="yaml-line">  web:</span>
+<span class="yaml-line">    image: web-app:latest</span>
+<span class="yaml-line">    ports:</span>
+<span class="yaml-line">      - "8080:80"</span>
+<span class="yaml-line">  database:</span>
+<span class="yaml-line">    image: database:latest</span>${volLines}`;
+    }
+
+    function composeUp() {
+      composeState.running = true;
+      if (composeState.useVolume && composeState.volumeRecords > 0) {
+        composeState.dbRecords = composeState.volumeRecords;
+      }
+      const msg = composeState.useVolume && composeState.volumeRecords > 0
+        ? `$ docker compose up -d\n[OK] Container Web &amp; Container Database berjalan!\n[VOLUME] ${composeState.volumeRecords} baris data lama dipulihkan otomatis dari Volume.`
+        : `$ docker compose up -d\n[OK] Satu perintah berhasil menyalakan Container Web dan Container Database sekaligus.`;
+      renderComposeUI(msg);
+    }
+
+    function composeSaveRecord() {
+      if (!composeState.running) return;
+      composeState.dbRecords += 1;
+      if (composeState.useVolume) {
+        composeState.volumeRecords = composeState.dbRecords;
+      }
+      const msg = composeState.useVolume
+        ? `$ INSERT INTO transaksi VALUES ('data_${composeState.dbRecords}');\n[OK] Total ${composeState.dbRecords} baris data tersimpan aman di Volume.`
+        : `$ INSERT INTO transaksi VALUES ('data_${composeState.dbRecords}');\n[PERINGATAN] ${composeState.dbRecords} baris data tersimpan hanya di dalam Container Database (tanpa Volume).`;
+      renderComposeUI(msg);
+    }
+
+    function composeDown() {
+      if (!composeState.running) return;
+      composeState.running = false;
+      let msg = ``;
+      if (composeState.useVolume) {
+        msg = `$ docker compose down\n[OK] Container Web &amp; Database dihapus.\n[AMAN] ${composeState.volumeRecords} baris data tetap tersimpan di Docker Volume!`;
+        composeState.dbRecords = 0;
+      } else {
+        const lost = composeState.dbRecords;
+        composeState.dbRecords = 0;
+        msg = lost > 0
+          ? `$ docker compose down\n[HILANG] Container dihapus — ${lost} baris data ikut lenyap karena tidak memakai Volume!`
+          : `$ docker compose down\n[OK] Container Web &amp; Database dihentikan dan dihapus.`;
+      }
+      renderComposeUI(msg);
+    }
+
+    function renderComposeUI(terminalMsg) {
+      const btnUp = document.getElementById('btn-compose-up');
+      const btnWrite = document.getElementById('btn-compose-write');
+      const btnDown = document.getElementById('btn-compose-down');
+
+      if (btnUp) btnUp.disabled = composeState.running;
+      if (btnWrite) btnWrite.disabled = !composeState.running;
+      if (btnDown) btnDown.disabled = !composeState.running;
+
+      const webCard = document.getElementById('svc-web');
+      const webStatus = document.getElementById('svc-web-status');
+      const dbCard = document.getElementById('svc-db');
+      const dbStatus = document.getElementById('svc-db-status');
+      const dbCount = document.getElementById('svc-db-count');
+      const volCard = document.getElementById('svc-vol');
+      const volStatus = document.getElementById('svc-vol-status');
+      const volDesc = document.getElementById('svc-vol-desc');
+      const volCount = document.getElementById('svc-vol-count');
+      const terminal = document.getElementById('compose-terminal');
+
+      if (webCard) webCard.classList.toggle('running', composeState.running);
+      if (dbCard) dbCard.classList.toggle('running', composeState.running);
+
+      if (webStatus) {
+        webStatus.textContent = composeState.running ? `Berjalan` : `Mati`;
+        webStatus.className = composeState.running ? `tag tag-ok` : `tag`;
+      }
+      if (dbStatus) {
+        dbStatus.textContent = composeState.running ? `Berjalan` : `Mati`;
+        dbStatus.className = composeState.running ? `tag tag-ok` : `tag`;
+      }
+      if (dbCount) dbCount.textContent = `${composeState.dbRecords} baris`;
+
+      if (volCard) volCard.classList.toggle('volume-safe', composeState.useVolume);
+      if (volStatus) {
+        volStatus.textContent = composeState.useVolume ? `Aktif` : `Tidak Dipakai`;
+        volStatus.className = composeState.useVolume ? `tag tag-blue` : `tag tag-err`;
+      }
+      if (volDesc) {
+        volDesc.textContent = composeState.useVolume
+          ? `Data disimpan di Docker Volume terpisah, sehingga tetap aman walau container dihapus.`
+          : `Tanpa volume, data tersimpan di dalam container dan ikut terhapus saat container dibuang.`;
+      }
+      if (volCount) volCount.textContent = `${composeState.volumeRecords} baris`;
+
+      if (terminal && terminalMsg) {
+        terminal.innerHTML = terminalMsg.split('\n').map(function (line) {
+          return `<div>${line}</div>`;
+        }).join('');
+      }
+    }
+
+    /* Section 05: Quiz */
+    const quizAnswers = {
+      1: {
+        correct: `b`,
+        ok: `Tepat. Docker mengemas aplikasi beserta Node.js v22, library, dan konfigurasinya ke dalam container sehingga tetap berjalan mulus di laptop ber-Node v14.`,
+        err: `Kurang tepat. Mengubah paksa sistem komputer teman berisiko merusak aplikasi lain. Docker menyelesaikan ini dengan membawa Node.js v22 di dalam container.`
+      },
+      2: {
+        correct: `a`,
+        ok: `Tepat. Berbeda dengan VM yang harus memuat Guest OS penuh (seperti membangun rumah sendiri), container berbagi kernel OS utama (seperti kamar kost).`,
+        err: `Kurang tepat. Membawa satu sistem operasi baru untuk setiap aplikasi adalah cara kerja Virtual Machine, bukan Container.`
+      },
+      3: {
+        correct: `a`,
+        ok: `Tepat. Salah satu kekurangan Docker adalah data di dalam container dapat hilang jika container dihapus tanpa menggunakan Volume.`,
+        err: `Kurang tepat. Versi runtime tidak menyimpan data permanen; Anda memerlukan Docker Volume agar data tetap selamat.`
+      }
+    };
+    const quizSolved = {};
+
+    function answerQuiz(qNum, choice, btnEl) {
+      const item = quizAnswers[qNum];
+      if (!item) return;
+      const fb = document.getElementById(`quiz-fb-${qNum}`);
+      const card = document.getElementById(`quiz-q${qNum}`);
+      if (card) {
+        const buttons = card.querySelectorAll('button');
+        buttons.forEach(function (b) {
+          b.classList.remove('btn-active');
+        });
+      }
+      if (btnEl) btnEl.classList.add('btn-active');
+
+      const isRight = choice === item.correct;
+      if (fb) {
+        fb.hidden = false;
+        fb.className = isRight ? `quiz-feedback ok` : `quiz-feedback err`;
+        fb.textContent = isRight ? item.ok : item.err;
+      }
+
+      if (isRight) quizSolved[qNum] = true;
+      const scoreBadge = document.getElementById('quiz-score-badge');
+      if (scoreBadge) {
+        const count = Object.keys(quizSolved).length;
+        scoreBadge.textContent = `Skor: ${count} / 3 Benar`;
+      }
+    }
+
+    /* Scroll reveal observer */
+    function initReveal() {
+      const items = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(function (el) { el.classList.add('is-visible'); });
+        return;
+      }
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      items.forEach(function (el) {
+        observer.observe(el);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      renderLab1();
+      setBentoMode('with');
+      renderArch();
+      renderYaml();
+      renderComposeUI('');
+      initReveal();
+    });
+  </script>
+</body>
+</html>
